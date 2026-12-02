@@ -332,6 +332,10 @@ def test_RootSum_limits():
 
     assert limit(r, y, oo) == 0
 
+    r2 = RootSum(x**5 - x - 1, Lambda(x, log(x + y)))
+    assert r2.rewrite('tractable') == r2
+    assert limit(r2, y, oo) == Limit(r2, y, oo)
+
 
 def test_sympyissue_3792():
     assert limit((1 - cos(x))/x**2, x, Rational(1, 2)) == 4 - 4*cos(Rational(1, 2))
@@ -1197,3 +1201,14 @@ def test_sympyissue_29835():
     assert limit(e, y, 0) == -oo
     assert limit(e, y, 0, -1) == -oo
     assert limit(e, y, 0, +1) == 0
+
+
+def test_issue_1491():
+    r = RootSum(x**5 - x - 1, Lambda(x, sinh(x + y)))
+    assert r.rewrite('tractable') == RootSum(x**5 - x - 1,
+                                             Lambda(x, sinh(x + y).rewrite('tractable')))
+
+    phi, w = symbols('phi, w')
+    i = 4*sin(2*phi)/((w - 1/w)**2 + 4*sin(phi)**2)
+    assert i.integrate((w, -oo, oo)) == 4*sin(2*phi)*Integral(
+        w**2/(w**4 + 4*w**2*sin(phi)**2 - 2*w**2 + 1), (w, -oo, oo))
