@@ -869,4 +869,6 @@ class RootSum(Expr):
         return self.new(self.poly, func, self.auto)
 
     def _eval_rewrite_as_tractable(self, expr, func, x, **kwargs):
-        return self.doit().rewrite('tractable', **kwargs)
+        r = self.doit()
+        if r != self:
+            return r.rewrite('tractable', **kwargs)
